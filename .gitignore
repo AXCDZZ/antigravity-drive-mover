@@ -1,0 +1,8 @@
+# Local user config & runtime logs (never commit personal paths)
+config.local.json
+logs/
+*.log
+*.bak
+*.bak_*
+.DS_Store
+Thumbs.db

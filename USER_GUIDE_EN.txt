@@ -1,0 +1,182 @@
+﻿================================================================================
+         Antigravity Drive Mover · Detailed Beginner User Guide (EN)
+================================================================================
+
+Prefer reading a plain text guide in Notepad? Everything you need is right here.
+This toolkit is built for Windows 10 / 11: 100% local & offline, zero telemetry,
+and NO Administrator privileges required.
+
+
+--------------------------------------------------------------------------------
+1. What Problem Does This Solve?
+--------------------------------------------------------------------------------
+By default, Google Antigravity stores all conversation databases (`conversations`),
+session screenshots/logs/artifacts (`brain`), and scratch files (`scratch`) on C::
+    C:\Users\<YourUsername>\.gemini\antigravity\
+
+Even if your projects live on D: or E:, your chat history and media caches keep
+growing on C:.
+
+This toolkit safely relocates those growing folders to any local drive you pick
+and gives you a clean, human-readable directory layout:
+
+    <YourDrive>\AntigravityProjects\
+    ├── non-project-chats\           <-- Past & future non-project chats by date
+    │   ├── INDEX.md                 <-- Master searchable table of archived chats
+    │   ├── 2026-12-26\<Topic>\      <-- session-info.md / outputs / work / uploads
+    │   └── ...
+    ├── <Project-A>\                 <-- Future standalone projects live here
+    ├── <Project-B>\
+    ├── _cache\                      <-- Heavy caches & dependencies stay off C:
+    └── _antigravity_data\           <-- Real storage for brain / conversations / scratch
+                                         (NTFS Directory Junctions remain on C: so
+                                          Antigravity works seamlessly without noticing)
+
+
+--------------------------------------------------------------------------------
+2. Three Important Reminders Before You Start
+--------------------------------------------------------------------------------
+1. Pick a FIXED LOCAL NTFS DRIVE (e.g. D: or E:).
+   Do NOT pick a USB flash drive, external drive, or network share — unplugging
+   it will prevent Antigravity from reading your session history.
+
+2. Fully quit Antigravity before running [2] Migrate or [6] Rollback.
+   Closing the window sometimes leaves Antigravity running in the system tray or
+   keeps `language_server.exe` holding SQLite database locks.
+   Don't worry — this tool automatically checks for running processes, blocks
+   unsafe writes, and even lets you type `K` to close them safely.
+
+3. Your original C: files are NEVER deleted during migration.
+   The script copies everything with `robocopy`, verifies exact file count and
+   total byte size, then renames your original C: folders to `*.bak_before_drive_move`.
+   You only delete those backups manually (via menu [5]) AFTER reopening
+   Antigravity and confirming all your past conversations are intact.
+
+
+--------------------------------------------------------------------------------
+3. Step-by-Step Beginner Walkthrough (Takes ~3 Minutes)
+--------------------------------------------------------------------------------
+Double-click:
+    Start_Antigravity_Drive_Mover.bat
+(For Chinese UI, double-click: 点我启动_反重力迁盘助手.bat — or press [L] anytime)
+
+If Windows SmartScreen shows a blue warning ("Windows protected your PC"):
+    Click "More info" -> "Run anyway" (unsigned plain-text scripts trigger this).
+
+Follow these steps in the menu:
+
+[Step 1] Type 1 + Enter — Health Check (Read-Only)
+    Inspects your current C: usage, migration status, and free space across all
+    drives. The largest non-system NTFS drive is highlighted as [Recommended].
+
+[Step 2] Type 2 + Enter — Migrate Session Data to Your Target Drive
+    (1) Pick your target location using any of 4 ways:
+        - Press [Enter]: accept the recommended path (e.g. D:\AntigravityProjects)
+        - Type a drive letter (e.g. D or E): sets <Drive>:\AntigravityProjects
+        - Type a full path (e.g. D:\AI\Antigravity)
+        - Type G + Enter: open the Windows Folder Picker dialog
+    (2) If Antigravity is still running, quit it from the system tray and press
+        [Enter] to re-check — OR type K + Enter to let the tool close it for you.
+    (3) Wait for Copy -> Byte Verification -> Backup Rename -> Junction Creation.
+    (4) You will see a green "Migration Complete!" banner.
+
+[Step 3] Reopen Antigravity and Verify (Important!)
+    Launch Antigravity, open 2-3 previous conversations, and send a quick test
+    message to confirm everything loads normally.
+
+[Step 4] Type 5 + Enter — Clean Old C: Backups to Reclaim Disk Space
+    Right after Step 2, C: free space hasn't jumped yet because your original
+    folders are still safely kept as `*.bak_before_drive_move`.
+    Once Step 3 looks good, run option [5], review the size to reclaim, and type
+    uppercase `YES` to delete the C: backups and free up your C: drive.
+
+[Step 5] Optional Recommended Extras
+    - Type 3 + Enter: Archive all past non-project (`outside-of-project`) chats
+      into `<Target>\non-project-chats\YYYY-MM-DD\<Topic>\` + `INDEX.md`.
+      (Note: Only option [3] requires Node.js 22.5+ or Python 3. Core migration
+       needs ZERO external dependencies.)
+    - Type 4 + Enter: Install the Auto-Storage Global Rule so future new projects
+      and non-project chats automatically save to your chosen drive.
+    - Type 7 + Enter: Create a Desktop shortcut to your target root folder.
+
+
+--------------------------------------------------------------------------------
+4. Full Menu Reference
+--------------------------------------------------------------------------------
+  [1] Health Check (Read-Only)
+      Checks brain/conversations/scratch size, junction status, drives & processes.
+
+  [2] Migrate Session Data to Target Drive
+      Safely relocates brain, conversations, and scratch via `mklink /J`.
+      Does NOT touch app binaries, plugins, MCP configs, or AppData.
+
+  [3] Archive Non-Project Chats by Date
+      Read-only export of past `outside-of-project` chats (outputs, work, uploads)
+      with `session-info.md` and `INDEX.md`. Auto-uses Node.js 22.5+ or Python 3.
+
+  [4] Install Auto-Storage Global Rule
+      Writes `%USERPROFILE%\.gemini\config\rules\project-storage-custom-drive.md`
+      pointing to your chosen drive (backs up existing rule first).
+
+  [5] Clean Old C: Migration Backups
+      Strictly verifies active junctions before allowing backup removal (`YES`).
+
+  [6] One-Click Lossless Rollback to C:
+      Removes junctions safely with `cmd /c rmdir` (never deletes target files)
+      and restores your `*.bak_before_drive_move` folders back to their original names.
+
+  [7] Create Desktop Shortcut & Open Target Folder
+      Creates a Desktop shortcut and opens your target root in File Explorer.
+
+  [8] Change / Reselect Target Drive & Root Folder
+      Updates the saved path in `config.local.json` (git-ignored).
+
+  [L] Switch Language (English <-> 中文)
+      Instant in-menu language toggle.
+
+  [0] Exit
+
+
+--------------------------------------------------------------------------------
+5. How to Confirm Migration Really Worked
+--------------------------------------------------------------------------------
+1. Run option [1] (Health Check): brain, conversations, and scratch all show
+   green `Relocated (Junction) -> <YourTarget>\...`.
+2. In File Explorer, open `C:\Users\<YourUsername>\.gemini\antigravity\`:
+   those 3 folders now show a small shortcut arrow on their folder icons.
+3. Open Antigravity and send a message: check the `.db` file timestamp updating
+   inside `<Target>\_antigravity_data\conversations\`.
+
+
+--------------------------------------------------------------------------------
+6. Troubleshooting & FAQ
+--------------------------------------------------------------------------------
+Q1: Why didn't my C: free space increase immediately after option [2]?
+A1: Your original C: folders are kept as `*.bak_before_drive_move` backups for
+    safety. Reopen Antigravity to verify everything works, then run option [5]
+    to clean those backups and reclaim C: space.
+
+Q2: Option [2] says Antigravity is still running even though I closed the window.
+A2: Antigravity often stays in the system tray or `language_server.exe` takes a
+    moment to exit. Quit from the system tray, or type `K` to let the tool close it.
+
+Q3: Can I delete files inside the arrow-marked `brain` folder on C: later?
+A3: NO! A junction is a live portal to your target drive. Deleting files inside
+    it deletes the real files on your target drive. Always manage/delete chats
+    inside the Antigravity UI instead.
+
+Q4: Will Antigravity app updates break the migration?
+A4: No. App updates replace binaries in `AppData\Local\Programs\antigravity`;
+    your junctions under `~/.gemini/antigravity` remain intact.
+
+Q5: Where are operation logs saved?
+A5: Inside the `logs\` folder in this toolkit directory (one log file per day).
+
+
+--------------------------------------------------------------------------------
+7. Privacy & Security Statement
+--------------------------------------------------------------------------------
+All scripts are plain-text, open-source (MIT License), 100% offline, with zero
+network requests or telemetry. Local config (`config.local.json`) and `logs\`
+are excluded by `.gitignore`.
+================================================================================
