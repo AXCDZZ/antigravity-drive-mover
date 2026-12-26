@@ -71,6 +71,14 @@ This toolkit relocates those growing directories safely and organizes your custo
 - **Safe rollback**: Uses `cmd /c rmdir` on junctions so target files are never deleted.
 - **100% local & offline**: Plain-text open-source scripts with zero network calls or telemetry.
 
+## FAQ
+
+**Q: Can't the AI just write a migration script for me? Why use this toolkit?**  
+A: **Save your quota & skip the pitfalls!**
+- **Zero quota burned**: Asking an AI to inspect directories, write migration/verification/rollback/archiver scripts, and debug edge cases eats a huge chunk of tokens. Download this ~50 KB ready-to-run toolkit and finish in 3 minutes with **zero quota used**.
+- **An AI inside Antigravity cannot quit itself**: Relocating `conversations` / `brain` safely requires fully exiting Antigravity and `language_server.exe` first, which always needs an external standalone script.
+- **Battle-tested guardrails**: One-off AI-generated scripts frequently hit Windows PowerShell 5.1 encoding bugs, miss `language_server.exe` SQLite WAL locks, or accidentally delete target data when removing junctions. All of these are already handled and verified here.
+
 ## License
 
 [MIT](./LICENSE)

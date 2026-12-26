@@ -151,6 +151,13 @@ Follow these steps in the menu:
 --------------------------------------------------------------------------------
 6. Troubleshooting & FAQ
 --------------------------------------------------------------------------------
+Q0: Can't the AI just do this for me? Why use this toolkit?
+A0: Save your quota! Having an AI inspect folders and write migration, rollback,
+    and archiving scripts from scratch burns a lot of tokens. This ~50 KB toolkit
+    costs zero quota and takes 3 minutes. Plus, an AI running inside Antigravity
+    cannot close itself to safely move locked SQLite databases, and this toolkit
+    already handles PowerShell encoding, process locks, and safe junction removal.
+
 Q1: Why didn't my C: free space increase immediately after option [2]?
 A1: Your original C: folders are kept as `*.bak_before_drive_move` backups for
     safety. Reopen Antigravity to verify everything works, then run option [5]
