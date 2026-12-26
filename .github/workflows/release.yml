@@ -1,0 +1,47 @@
+name: Build Release ZIP
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package clean user-ready ZIP
+        run: |
+          mkdir -p dist/antigravity-drive-mover
+          cp -r scripts templates LICENSE README.md README_EN.md "使用说明.txt" USER_GUIDE_EN.txt "点我启动_反重力迁盘助手.bat" Start_Antigravity_Drive_Mover.bat dist/antigravity-drive-mover/
+          cd dist
+          zip -r ../antigravity-drive-mover.zip antigravity-drive-mover
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then
+            TAG="v1.0.0"
+          fi
+          cat <<'EOF' > release_notes.md
+          ## 下载使用 / Download
+
+          - **一键下载压缩包**：点击下方 **`antigravity-drive-mover.zip`** 下载并解压。
+          - **中文用户**：双击 `点我启动_反重力迁盘助手.bat`（详细步骤见 `使用说明.txt`）。
+          - **English Users**: Double-click `Start_Antigravity_Drive_Mover.bat` (see `USER_GUIDE_EN.txt`).
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" antigravity-drive-mover.zip --clobber
+          else
+            gh release create "$TAG" antigravity-drive-mover.zip \
+              --title "Antigravity Drive Mover $TAG" \
+              --notes-file release_notes.md
+          fi

@@ -2,6 +2,9 @@
 
 [简体中文 README](./README.md) | **English** | [Notepad User Guide (EN)](./USER_GUIDE_EN.txt) | [记事本说明 (ZH)](./使用说明.txt)
 
+> **👉 Direct Download (No Git needed): [Download Latest `antigravity-drive-mover.zip`](https://github.com/AXCDZZ/antigravity-drive-mover/releases/latest/download/antigravity-drive-mover.zip)**  
+> (Extract and double-click `Start_Antigravity_Drive_Mover.bat` for English or `点我启动_反重力迁盘助手.bat` for Chinese; mirror: [main branch ZIP](https://github.com/AXCDZZ/antigravity-drive-mover/archive/refs/heads/main.zip))
+
 A safe, beginner-friendly **bilingual (EN / ZH)** Windows toolkit to relocate **Google Antigravity** session data (`brain`, `conversations`, `scratch`) off the `C:` drive to any local drive you choose, archive non-project conversations by date, and install an automatic custom-drive storage rule.
 
 **Dual EN/ZH Launchers · No Admin Rights Needed · Zero Dependencies for Core Migration · Verified Copy, Backup & One-Click Rollback.**

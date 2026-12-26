@@ -2,6 +2,9 @@
 
 **简体中文** | [English README](./README_EN.md) | [记事本详细说明 (ZH)](./使用说明.txt) | [Notepad User Guide (EN)](./USER_GUIDE_EN.txt)
 
+> **👉 小白一键下载（不用找 Code 按钮）：[点这里直接下载最新压缩包 `antigravity-drive-mover.zip`](https://github.com/AXCDZZ/antigravity-drive-mover/releases/latest/download/antigravity-drive-mover.zip)**  
+> （下载解压后，中文双击 `点我启动_反重力迁盘助手.bat`，英文双击 `Start_Antigravity_Drive_Mover.bat`；如打不开也可点右侧 **Releases** 或[备用源码包](https://github.com/AXCDZZ/antigravity-drive-mover/archive/refs/heads/main.zip)）
+
 面向 Windows 用户的 **Google Antigravity** 一键迁盘、空间体检、无项目对话按日期归档与自动落盘规则工具。  
 **中英双语双入口 · 无需管理员权限 · 核心功能零依赖双击即用 · 全程校验 + 备份 + 一键回滚。**
 
