@@ -1,84 +1,46 @@
 # Antigravity Drive Mover
 
-[简体中文 README](./README.md) | **English** | [Notepad User Guide (EN)](./USER_GUIDE_EN.txt) | [记事本说明 (ZH)](./使用说明.txt)
+[简体中文](README.md) · [Windows user guide](USER_GUIDE_EN.txt) · [Safety and recovery](docs/SAFETY.md#recovery-and-verification)
 
-> **👉 Direct Download (No Git needed): [Download Latest `antigravity-drive-mover.zip`](https://github.com/AXCDZZ/antigravity-drive-mover/releases/latest/download/antigravity-drive-mover.zip)**  
-> (Extract and double-click `Start_Antigravity_Drive_Mover.bat` for English or `点我启动_反重力迁盘助手.bat` for Chinese; mirror: [main branch ZIP](https://github.com/AXCDZZ/antigravity-drive-mover/archive/refs/heads/main.zip))
+Move three **Antigravity App** data folders to a second local NTFS volume on Windows. Directory junctions keep their original paths working. Inspect disk usage, resume an interrupted operation, bring current files back, or export non-project session summaries and artifacts. The tool runs as your current user and never kills processes.
 
-A safe, beginner-friendly **bilingual (EN / ZH)** Windows toolkit to relocate **Google Antigravity** session data (`brain`, `conversations`, `scratch`) off the `C:` drive to any local drive you choose, archive non-project conversations by date, and install an automatic custom-drive storage rule.
+> **Already using v1.0.0 or a manual junction?** Keep the original snapshots, links and destination intact. Avoid cleanup and rollback in the old package. The old rollback can make recent work disappear from the active view. Start with `[1]` to inspect recorded paths. This version leaves unregistered links and snapshots alone. See [legacy guidance](docs/SAFETY.md#recovery-and-verification).
 
-**Dual EN/ZH Launchers · No Admin Rights Needed · Zero Dependencies for Core Migration · Verified Copy, Backup & One-Click Rollback.**
+**[Download the current main branch ZIP](https://github.com/AXCDZZ/antigravity-drive-mover/archive/refs/heads/main.zip)**. This is the 1.1 development tree. The [v1.0.0 release](https://github.com/AXCDZZ/antigravity-drive-mover/releases/tag/v1.0.0) predates these safeguards. Extract everything into a new folder. Review the scripts, follow your organization's execution policies and double-click `Start_Antigravity_Drive_Mover.bat` or `点我启动_反重力迁盘助手.bat`.
 
----
+## First move
 
-## Why Use This?
+1. **Back up independently.** Save your work, exit the App, tray process, related IDE and CLI. Back up the App profile and any already relocated content. Confirm the backup is readable. Keep the app closed, both drives online and the computer powered throughout the move.
+2. **Inspect with `[1]`, plan with `[2]`.** Select a folder on a different fixed NTFS volume such as `E:\AntigravityProjects`. Enter a drive letter, absolute path or `?` to browse. Review the locations, free space and snapshots before typing `MOVE`. If a check fails, avoid creating empty replacements.
+3. **Verify in the App.** Open recent and older sessions, attachments and drafts. Create a test session and check it again after restarting. **The original files still occupy space on the source drive.**
+4. **To reclaim space**, close the App and confirm a separate backup exists. Select `[5]` and type `SAVE` to copy the original snapshots to the destination. Review any changes before acknowledging with `CHANGED` if prompted, followed by `YES`. Press Enter to stop before confirmation. Use `[9]` for a pending operation.
 
-By default, Google Antigravity stores all conversation databases (`conversations`), session screenshots/logs/artifacts (`brain`), and scratch directories (`scratch`) inside `%USERPROFILE%\.gemini\antigravity\` on `C:` — even when your projects live on `D:` or `E:`.
+Moving needs space for the live tree. Offloading usually needs room for another full copy. Allow extra space for the largest conversation database and WAL, cluster rounding and a reserve. **Two copies on one drive cannot protect against drive failure.**
 
-This toolkit relocates those growing directories safely and organizes your custom drive cleanly:
+## Menu
 
-```text
-<YourDrive>\AntigravityProjects\
-├── non-project-chats\           ← Past & future non-project chats organized by date
-│   ├── INDEX.md                 ← Searchable index of all archived non-project chats
-│   ├── 2026-12-26\<Topic>\      ← session-info.md / outputs / work / uploads
-│   └── ...
-├── <Project-A>\                 ← Future standalone projects default here
-├── <Project-B>\
-├── _cache\                      ← Heavy dependencies & caches stay off C:
-└── _antigravity_data\           ← Actual storage for brain / conversations / scratch
-                                   (NTFS Directory Junctions remain on C:, 100% transparent)
-```
+| Key | Operation |
+| --- | --- |
+| `[1]` Inspect | Read-only paths, logical sizes, file counts, drives and known processes. Inaccessible or broken locations show as unknown. |
+| `[2]` Move | Stage and verify all folders before switching paths one at a time. Never merge into old data. The plan flags missing folders. |
+| `[3]` Export | Query an offline copy of a compatible local index. Each run creates a fresh `non-project-chats\export-…\INDEX.md`. Includes plaintext titles, IDs, top-level outputs and work files. Previews and uploads are opt-in. Treat exports as private. |
+| `[4]` Storage rule | Review the text and type `INSTALL` to install. Use `UNDO` for an unchanged managed rule. This global preference can affect App, IDE and CLI. It grants no access and cannot guarantee placement. |
+| `[5]` Offload | Copy, verify and separately confirm removal of registered source snapshots only. |
+| `[6]` Return | Type `RETURN` to bring **current** data back, reflecting additions, edits and deletions since the move. Destination copies and any previous snapshots stay intact. Available even after offloading. |
+| `[7]` Shortcut | Type `LINK` to create a desktop shortcut to an existing workspace. Existing shortcuts stay intact. |
+| `[8]` Default | Type `SET` to change the suggested workspace. Existing data and installed rules stay where they are. |
+| `[9]` Recover | Keep the app closed and reconnect the original volume. Type `RESUME` to recheck and continue or `CANCEL` to attempt to undo a pending switch. Once snapshot removal starts, only resumption is available. |
+| `L` / `0` | Change language / exit. Both languages share the same storage layout. |
 
----
+## Scope and limits
 
-## Quick Start (3 Steps)
+- Windows 10/11 with Windows PowerShell 5.1 or PowerShell 7, local script and `Add-Type` support and Windows `winsqlite3.dll`. End users need neither Python nor Node. Launchers set the execution policy only for the new PowerShell process.
+- Only `brain`, `conversations` and `scratch` under `%USERPROFILE%\.gemini\antigravity\` are moved. The root session index stays put. Installation files, account settings, project folders, cloud history and separate IDE/CLI profiles are excluded. See Google's [directory documentation](https://antigravity.google/docs/hooks/) and [changelog](https://antigravity.google/docs/changelog/).
+- Live data resides at `<workspace>\_antigravity_data\<transaction-id>\live`. Do not disconnect the drive, reassign the letter, rename the folder or delete it while in use.
+- Verification includes relative paths, empty directories, lengths and SHA-256 over file contents and named NTFS file streams. Recognized SQLite conversation databases undergo offline `quick_check`. Verify actual sessions in the App. Private schemas can change.
+- Network, same-volume and removable destinations, redirected ancestors, nested links, multiply linked files, EFS, offline placeholders, deny rules and directory streams are unsupported. Avoid synced storage. New private directories grant access to the current user, administrators and SYSTEM. Custom ACLs are not cloned.
+- Keep `%USERPROFILE%\.antigravity-drive-mover\` intact. It holds the recovery journal. For interruptions and drive issues, read the [recovery guide](docs/SAFETY.md#recovery-and-verification).
 
-1. Download ZIP (or `git clone`) and extract anywhere.
-2. Double-click the launcher for your preferred language (or press **`L`** inside the menu anytime):
-   - English: **`Start_Antigravity_Drive_Mover.bat`** (full Notepad guide: [USER_GUIDE_EN.txt](./USER_GUIDE_EN.txt))
-   - 中文：**`点我启动_反重力迁盘助手.bat`** (记事本说明: [使用说明.txt](./使用说明.txt))
-3. Follow the menu:
-   - Press **`[1]`** for a read-only **Health Check** (auto-recommends the largest non-system NTFS drive).
-   - Press **`[2]`** to **Migrate** to any drive/folder (press Enter for recommended, type a drive letter like `D`/`E`, enter a path, or press `G` for the Windows Folder Picker). Quit Antigravity (or type `K` to let the tool close lingering processes safely).
-   - Reopen Antigravity and verify your past chats load normally, then press **`[5]`** to delete the old `C:` backups and reclaim disk space.
-   - *(Optional)* Press **`[3]`** to archive past non-project chats by date, **`[4]`** to install the auto-storage global rule, and **`[7]`** to create a Desktop shortcut.
+Key scenarios were checked as a standard user on Windows 10 across two NTFS volumes with synthetic profiles and SQLite fixtures. Windows 11, real client builds and custom data roots need separate verification. Independent project, unaffiliated with Google. No background service, telemetry or automatic upload.
 
----
-
-## Menu Features
-
-| Option | Feature | Description |
-| :---: | :--- | :--- |
-| `[1]` | **Health Check (Read-Only)** | Shows `brain`/`conversations`/`scratch` sizes, active links, local drive free space & running processes |
-| `[2]` | **Migrate to Target Drive** | Relocates session data to any chosen drive with process guard, `robocopy` + exact file/byte verification, backup rename & `mklink /J` |
-| `[3]` | **Archive Non-Project Chats** | Read-only export of `outside-of-project` history by `YYYY-MM-DD/<Topic>/` + `INDEX.md` (auto-uses Node.js 22.5+ or Python 3) |
-| `[4]` | **Install Auto-Storage Rule** | Writes `~/.gemini/config/rules/project-storage-custom-drive.md` for your chosen drive (backs up existing rule first) |
-| `[5]` | **Clean C: Migration Backups** | Deletes `*.bak_before_drive_move` only after verifying live junctions and uppercase `YES` confirmation |
-| `[6]` | **One-Click Lossless Rollback** | Safely removes junctions via `cmd /c rmdir` (never deletes target data) and restores original `C:` folders |
-| `[7]` | **Desktop Shortcut** | Creates a Desktop shortcut to your target root folder and opens Explorer |
-| `[8]` | **Change Target Drive** | Updates saved target folder in `config.local.json` (git-ignored) |
-| `[L]` | **Switch Language** | Toggle between English and Simplified Chinese instantly |
-
----
-
-## Safety Guarantees
-
-- **Data-only relocation**: Moves only `brain`, `conversations`, and `scratch`; leaves app binaries, plugins, MCP configs, and `AppData` untouched.
-- **Process lock guard**: Detects both `Antigravity.exe` and `language_server.exe` to prevent SQLite WAL corruption.
-- **No Administrator privileges required**: Uses NTFS Directory Junctions (`mklink /J`).
-- **Verify & backup first**: Strictly checks file count and total bytes before switching; original `C:` folders are renamed as backups instead of deleted.
-- **Safe rollback**: Uses `cmd /c rmdir` on junctions so target files are never deleted.
-- **100% local & offline**: Plain-text open-source scripts with zero network calls or telemetry.
-
-## FAQ
-
-**Q: Can't the AI just write a migration script for me? Why use this toolkit?**  
-A: **Save your quota & skip the pitfalls!**
-- **Zero quota burned**: Asking an AI to inspect directories, write migration/verification/rollback/archiver scripts, and debug edge cases eats a huge chunk of tokens. Download this ~50 KB ready-to-run toolkit and finish in 3 minutes with **zero quota used**.
-- **An AI inside Antigravity cannot quit itself**: Relocating `conversations` / `brain` safely requires fully exiting Antigravity and `language_server.exe` first, which always needs an external standalone script.
-- **Battle-tested guardrails**: One-off AI-generated scripts frequently hit Windows PowerShell 5.1 encoding bugs, miss `language_server.exe` SQLite WAL locks, or accidentally delete target data when removing junctions. All of these are already handled and verified here.
-
-## License
-
-[MIT](./LICENSE)
+[Testing and packaging](docs/SAFETY.md#developer-checks) · [MIT license](LICENSE)

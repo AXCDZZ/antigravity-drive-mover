@@ -1,127 +1,48 @@
-# Antigravity Drive Mover · 反重力迁盘与会话整理助手
+# Antigravity 迁盘与会话整理助手
 
-**简体中文** | [English README](./README_EN.md) | [记事本详细说明 (ZH)](./使用说明.txt) | [Notepad User Guide (EN)](./USER_GUIDE_EN.txt)
+[English](README_EN.md) · [中文使用说明](使用说明.txt) · [恢复与测试说明](docs/SAFETY.md)
 
-> **👉 小白一键下载（不用找 Code 按钮）：[点这里直接下载最新压缩包 `antigravity-drive-mover.zip`](https://github.com/AXCDZZ/antigravity-drive-mover/releases/latest/download/antigravity-drive-mover.zip)**  
-> （下载解压后，中文双击 `点我启动_反重力迁盘助手.bat`，英文双击 `Start_Antigravity_Drive_Mover.bat`；如打不开也可点右侧 **Releases** 或[备用源码包](https://github.com/AXCDZZ/antigravity-drive-mover/archive/refs/heads/main.zip)）
+把 Windows 上 **Antigravity App** 的三个本地数据目录迁到另一块固定 NTFS 卷，原路径用目录联接继续访问。支持只读体检、文件级续传、带回最新数据和按日期导出无项目会话产物。普通用户权限即可尝试，工具不会强制结束应用或请求提权。
 
-面向 Windows 用户的 **Google Antigravity** 一键迁盘、空间体检、无项目对话按日期归档与自动落盘规则工具。  
-**中英双语双入口 · 无需管理员权限 · 核心功能零依赖双击即用 · 全程校验 + 备份 + 一键回滚。**
+> **已经用过 v1.0.0 或自己建过联接？** 先保留源盘备份、联接和目标盘的全部内容，暂时不要用旧版的 `[5]` 清理或 `[6]` 回滚。旧版回滚可能让应用重新看到迁移前的内容。新版 `[1]` 能显示旧联接记录的路径，无法确认归属时不会自动接管。请先看[旧版处理步骤](docs/SAFETY.md#已有旧版联接)。
 
----
+**[下载当前主分支 ZIP](https://github.com/AXCDZZ/antigravity-drive-mover/archive/refs/heads/main.zip)** · 当前代码为 1.1 开发版。旧的 [v1.0.0 下载包](https://github.com/AXCDZZ/antigravity-drive-mover/releases/tag/v1.0.0) 不含本次修复。完整解压到一个新文件夹，保留 `scripts` 和 `templates`。中文双击 `点我启动_反重力迁盘助手.bat`，英文双击 `Start_Antigravity_Drive_Mover.bat`。建议先阅读脚本，按组织的脚本执行策略使用。
 
-## 为什么需要这个工具？
+## 第一次迁移
 
-默认情况下，Google Antigravity 会把所有历史对话数据库（`conversations`）、会话截图/日志/临时产物（`brain`）和草稿目录（`scratch`）全部塞在 C 盘的 `%USERPROFILE%\.gemini\antigravity\` 里——**哪怕你的项目建在 D/E 盘，聊天记录和缓存依然在不断吃掉 C 盘空间**。
+1. **先做独立备份。** 保存工作，正常退出 App、托盘、相关 IDE 和 CLI。备份整个 App 数据根及已经迁到其他盘的内容，确认备份能读。迁移时保持客户端关闭、电脑接电和两盘在线。
+2. **用 `[1]` 看位置，用 `[2]` 看计划。** 选另一个本地固定 NTFS 卷的普通文件夹，例如 `E:\AntigravityProjects`。输入盘符、完整路径或 `?` 浏览。核对源、目标、容量和原件保留方式，确认后输入大写 `MOVE`。检查失败时不要手动建空目录。
+3. **打开 App 验收。** 核对新旧会话、附件和草稿，创建一条测试会话，重开后确认能读到。迁移刚完成时，原件仍在源盘，**此时还没有释放原文件占用的空间**。
+4. **需要腾出空间时**，先退出 App 并确认另有独立备份。用 `[5]` 输入 `SAVE`，在目标盘另存一份迁移前快照。出现变化提示时先查原因。只在已核对差异且接受同盘风险时输入 `CHANGED` 和最终的 `YES`。若无差异，只需最终的 `YES`。随时可在确认前按 Enter 停下，若显示有未完成操作，请用 `[9]`。
 
-网上常见的手动 `mklink` 教程存在三大坑：
-1. 没关干净后台的 `language_server.exe`，直接剪切容易把 SQLite 对话库（WAL 模式）搞坏；
-2. 粗暴迁移整个 `.gemini` 文件夹，容易导致插件、配置或软件更新出错；
-3. 只迁了底层 UUID 数据库，平时无项目聊天的文件产物还是不好按日期找。
+目标盘第一次复制需要活动数据所占空间。转存旧快照通常还需接近一整份，另计最大会话数据库及 WAL 的临时空间、簇取整和安全余量。**同一目标盘上的两份数据不能防止整盘故障。**
 
-本工具把「**底层无损迁盘**」和「**人看的项目/日期目录结构**」一次打通：
+## 菜单
 
-```text
-<你指定的盘符>\Antigravity项目\
-├── 非项目聊天\                       ← 历史 & 未来无项目对话按日期自动归档
-│   ├── 目录索引.md                   ← 一张表检索所有无项目历史对话
-│   ├── 2026-12-26\<会话主题>\        ← 包含 会话信息.md / outputs / work / uploads
-│   └── ...
-├── <项目名称A>\                      ← 以后新建的正式项目自动建在这里
-├── <项目名称B>\
-├── _cache\                           ← 大体积依赖与缓存目录
-└── _反重力底层数据\                  ← 承载原 C 盘的 brain / conversations / scratch
-                                        (C 盘原处留 NTFS 目录联接，软件完全无感)
-```
+| 入口 | 用途与边界 |
+| --- | --- |
+| `[1]` 体检 | 只读统计路径、文件数、逻辑大小、磁盘与进程状态。遇到权限或断链问题显示未知。 |
+| `[2]` 迁移 | 全部目录先暂存、校验，之后才逐项切换。已有数据不合并。缺失的单个目录会在计划中标出。 |
+| `[3]` 导出 | 在独立副本查询兼容的本地索引。每次新建 `non-project-chats\export-…\INDEX.md`。默认含标题、ID、顶层产物和工作文件，预览与上传素材需主动选入。含明文，不要直接分享。 |
+| `[4]` 规则 | 先展示全文，再用 `INSTALL` 安装。可用 `UNDO` 撤回本工具未被手改的规则。全局偏好可能影响 App、IDE 和 CLI，不授予文件权限，也无法保证每次都按规则保存。 |
+| `[5]` 转存快照 | 仅处理当前事务登记的源盘快照。先复制和核验，再单独确认逐项清理。 |
+| `[6]` 回迁 | 输入 `RETURN`，把目标盘**当前内容**带回原路径，包含迁移后的新增、修改和删除。目标盘副本和现有旧快照保留，转存后仍可回迁。 |
+| `[7]` 快捷方式 | 输入 `LINK`，为已存在的总目录创建桌面快捷方式，不覆盖同名文件。 |
+| `[8]` 默认位置 | 输入 `SET`，只改选择目录时的默认值。不会移动数据，也不会改已安装规则。 |
+| `[9]` 恢复 | 保持客户端关闭、接回原盘。输入 `RESUME` 复查后继续，或用 `CANCEL` 尝试撤回未完成的切换。已开始移除源盘副本时只能继续复核。 |
+| `L` / `0` | 切换语言 / 退出。中英文使用相同的数据路径。 |
 
----
+## 支持范围
 
-## 小白 3 步快速上手
+- Windows 10/11、Windows PowerShell 5.1 或 PowerShell 7，需允许本地脚本和 `Add-Type`，并有系统 `winsqlite3.dll`。最终用户无需另装 Python 或 Node。双击入口只给本次 PowerShell 进程设置执行策略，不改系统策略。
+- 仅移动 `%USERPROFILE%\.gemini\antigravity\` 下的 `brain`、`conversations`、`scratch`。App 根目录的会话索引留在原地。安装目录、账号设置、项目源码、云端、IDE 和 CLI 的独立数据根均不迁移。参见 Google 的[目录说明](https://antigravity.google/docs/hooks/)和[版本记录](https://antigravity.google/docs/changelog/)。
+- 新副本存于 `<总目录>\_antigravity_data\<事务编号>\live`。原路径下保留 NTFS 目录联接。请勿在迁移状态下拔盘、改盘符、重命名或删除该目录。
+- 校验相对路径、空目录、长度、文件主内容及 NTFS 文件命名流的 SHA-256。能识别的 SQLite 会话库在隔离副本执行 `quick_check`。这无法证明应用能打开所有历史记录，也不保证未公开的数据库结构永远兼容。
+- 不支持网络盘、同卷迁移、可移动卷、目录重定向、内嵌联接、多重硬链接、EFS、离线占位文件、含拒绝访问规则的树或带命名流的目录。请避开同步盘。新数据目录的访问权限限当前用户、管理员和 SYSTEM，不复刻自定义访问控制。
+- 恢复记录保存在 `%USERPROFILE%\.antigravity-drive-mover\`。不要只复制程序目录就删除恢复记录。暂停、异常断电、磁盘损坏或误删后请看[恢复说明](docs/SAFETY.md)。
 
-1. 点击右上角 **Code -> Download ZIP** 下载并解压（或 `git clone`）。
-2. 按你的语言双击启动（菜单里按 **`L`** 也可随时切中/英文）：
-   - 中文用户双击：**`点我启动_反重力迁盘助手.bat`**（详细步骤也可看记事本版 [使用说明.txt](./使用说明.txt)）
-   - English users double-click: **`Start_Antigravity_Drive_Mover.bat`** (see [USER_GUIDE_EN.txt](./USER_GUIDE_EN.txt))
-3. 在菜单里按顺序操作即可：
-   - 先按 **`1`** 体检：查看 C 盘占用情况，工具会自动推荐剩余空间最大的非系统 NTFS 盘。
-   - 按 **`2`** 迁盘：自由选定目标盘（回车用推荐盘 / 敲盘符如 `D`、`E` / 输路径 / 按 `G` 弹窗选文件夹），退出反重力（也可输入 `K` 由工具代关残留进程）后自动完成复制、双重校验、备份与联接。
-   - 重开 Antigravity 确认历史对话都在后，按 **`5`** 清理 C 盘旧备份即可释放 C 盘空间。
-   - （可选）按 **`3`** 把历史无项目对话按日期归档；按 **`4`** 安装自动落盘全局规则；按 **`7`** 在桌面建总目录快捷方式。
+## 验证情况与开发
 
----
+已在普通用户的 Windows 10 双 NTFS 卷、模拟 App 目录和合成 SQLite 数据上验证关键路径。Windows 11、真实客户端和自定义数据根仍需单独验收。工具为独立项目，与 Google 无隶属关系。没有后台服务、遥测或自动上传功能。
 
-## 全部功能一览
-
-| 编号 | 功能 | 说明 |
-| :---: | :--- | :--- |
-| `[1]` | **一键体检（只读）** | 统计 `brain` / `conversations` / `scratch` 体积、检查迁移状态、列出各硬盘剩余空间并推荐目标盘 |
-| `[2]` | **安全迁盘到指定盘** | 支持自由指定任意本地盘/目录；自动拦截运行中进程（支持按 `K` 协助关闭）；`robocopy` 完整复制 + 文件数与字节数双重校验；原目录先改名备份，再建 `mklink /J` |
-| `[3]` | **无项目对话按日期归档** | 只读解析 `conversation_summaries.db`，把历史 `outside-of-project` 会话按 `YYYY-MM-DD/<主题>/` 导出可读归档与总索引（自动适配 Node 22.5+ 或 Python 3 双引擎） |
-| `[4]` | **一键安装自动落盘规则** | 自动生成对应语言规则并写入 `~/.gemini/config/rules/project-storage-custom-drive.md`（覆盖前自动备份旧文件） |
-| `[5]` | **安全清理 C 盘旧备份** | 严格校验联接生效且目标盘完好、且用户输入大写 `YES` 后才清理，安全释放 C 盘空间 |
-| `[6]` | **一键无损回滚** | 反悔药：安全移除目录联接（强制 `cmd /c rmdir` 绝不删目标盘数据），秒恢复 C 盘原目录 |
-| `[7]` | **桌面快捷方式 & 打开目录** | 在桌面生成总目录快捷方式并打开资源管理器 |
-| `[8]` | **更改目标盘/总目录** | 随时重设本地记住的目标路径（存放在 `config.local.json`，已被 `.gitignore` 忽略） |
-| `[L]` | **中/英文实时切换** | 菜单界面、规则模板与归档文档格式一键切换中文 / English |
-
----
-
-## 安全机制与防坑设计
-
-- **只动数据目录，不碰程序和配置**：仅迁移 `brain`、`conversations`、`scratch`，不动 `plugin_bin`、`daemon`、`mcp`、`config` 与 `AppData`。
-- **精准进程拦截**：同时检测 `Antigravity.exe` 和 `language_server.exe`，杜绝 SQLite WAL 数据库损坏。
-- **无需管理员权限**：采用 NTFS 目录联接（`mklink /J`），普通用户权限即可运行，不弹 UAC。
-- **先核验、先备份、绝不直接删原件**：复制后严格比对总文件数和总字节数；原目录先改名为 `*.bak_before_drive_move`，确认无误再清理。
-- **回滚安全隔离**：移除联接强制使用 `cmd /c rmdir`，杜绝误删目标盘真实文件。
-- **防环与磁盘校验**：禁止把目标目录选在原数据目录内部；选到移动盘或非 NTFS 分区会提前告警。
-- **纯本地零联网**：所有脚本均为明文，零网络请求、零遥测。
-
----
-
-## 常见问题（FAQ）
-
-**Q：AI 自己不也能帮我写脚本迁移吗？那这个项目还有什么意义？**  
-A：**省额度 + 更稳妥！**
-- **省 Token 额度**：让 AI 从头帮你查目录、写迁盘/校验/回滚/按日期归档脚本并反复调试，动辄烧掉大量模型额度；直接下载这个不到 50 KB 的现成工具，**零额度消耗，双击 3 分钟搞定**。
-- **AI 没法“关掉自己”迁库**：迁移 `conversations` / `brain` 必须彻底退出 Antigravity 和后台 `language_server.exe`，AI 运行在客户端里关不掉自己，最终仍需要外部独立脚本来执行。
-- **提前趟平实测暗坑**：AI 临时现写的脚本容易踩 PowerShell 5.1 中文编码乱码、漏查 `language_server.exe` 锁死 WAL 数据库、或回滚时误删目录联接真实目标文件等坑；本工具已把这些安全护栏全部内置并实测通过。
-
-**Q：支持哪些 Windows 版本？需要装环境吗？**  
-A：支持 Windows 10 / 11（自带 PowerShell 5.1 或 PowerShell 7+ 均可）。**迁盘、体检、装规则、清备份、回滚全部零依赖**；仅功能 `[3]`（按日期归档历史无项目对话）需要本机已装 Node.js 22.5+ 或 Python 3 任意其一。
-
-**Q：迁完之后，Antigravity 升级版本会失效吗？**  
-A：不会。升级程序替换的是 `AppData\Local\Programs\antigravity`，`~/.gemini/antigravity` 下的目录联接会一直保持有效。
-
-**Q：为什么刚按 `[2]` 迁完，C 盘空间还没立刻变大？**  
-A：因为原目录先改名留作了备份（`*.bak_before_drive_move`）。请你先重开 Antigravity 确认历史对话都正常，再回菜单按 **`[5]`** 清理旧备份即可释放空间。
-
----
-
-## 目录结构
-
-```text
-antigravity-drive-mover/
-├── 点我启动_反重力迁盘助手.bat                  # 中文版双击入口
-├── Start_Antigravity_Drive_Mover.bat           # English double-click launcher
-├── 使用说明.txt                                # 中文小白详尽记事本说明
-├── USER_GUIDE_EN.txt                           # Detailed English Notepad user guide
-├── README.md / README_EN.md                    # 中英文 GitHub 说明文档
-├── scripts/
-│   ├── common.ps1                              # 磁盘扫描、选盘、进程拦截、双语与日志
-│   ├── menu.ps1                                # 主控交互菜单
-│   ├── migrate.ps1                             # 安全迁移核心脚本
-│   ├── rollback.ps1                            # 一键无损回滚脚本
-│   ├── cleanup.ps1                             # 安全清理 C 盘备份脚本
-│   ├── install_rule.ps1                        # 全局自动落盘规则安装脚本
-│   ├── archive_wrapper.ps1                     # Node/Python 双引擎自动检测封装
-│   ├── archive_non_project.mjs                 # Node.js 22.5+ 归档引擎
-│   └── archive_non_project.py                  # Python 3 标准库归档引擎
-├── templates/
-│   ├── project-storage-rule.zh.template.md     # 中文全局规则模板
-│   └── project-storage-rule.en.template.md     # English global rule template
-└── LICENSE                                     # MIT License
-```
-
-## License
-
-[MIT](./LICENSE)
+测试、打包、兼容性边界与已知限制见 [SAFETY.md](docs/SAFETY.md)。[MIT 许可证](LICENSE)。

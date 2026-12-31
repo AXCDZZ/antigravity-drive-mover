@@ -1,4 +1,4 @@
-# Local user config & runtime logs (never commit personal paths)
+# Local config, test fixtures and private audit transcripts
 config.local.json
 logs/
 *.log
@@ -6,3 +6,10 @@ logs/
 *.bak_*
 .DS_Store
 Thumbs.db
+audit/
+dist/
+adm-src-*/
+adm-dst-*/
+__pycache__/
+*.pyc
+*.tmp

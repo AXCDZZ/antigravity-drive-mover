@@ -1,47 +1,68 @@
-name: Build Release ZIP
+name: Windows checks and tagged releases
 
 on:
+  pull_request:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [winps, pwsh]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Test disposable profiles only
+        shell: pwsh
+        run: python -I -B -X utf8 tests/run.py --engine ${{ matrix.shell }} --mock-volume
+      - name: Verify package contents
+        run: python -I -B -X utf8 tools/build_zip.py
 
-      - name: Package clean user-ready ZIP
+  release:
+    needs: windows
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Package and verify ZIP
+        shell: bash
         run: |
-          mkdir -p dist/antigravity-drive-mover
-          cp -r scripts templates LICENSE README.md README_EN.md "使用说明.txt" USER_GUIDE_EN.txt "点我启动_反重力迁盘助手.bat" Start_Antigravity_Drive_Mover.bat dist/antigravity-drive-mover/
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          python3 -I -B -X utf8 tools/build_zip.py
           cd dist
-          zip -r ../antigravity-drive-mover.zip antigravity-drive-mover
-
-      - name: Create or update GitHub Release
+          sha256sum -c antigravity-drive-mover.zip.sha256
+      - name: Create a new release for the tested tag only
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          if [[ "$TAG" != v* ]]; then
-            TAG="v1.0.0"
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" == "$(git rev-parse HEAD)" ]]
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "A release already exists for this tag. No assets changed." >&2
+            exit 1
           fi
-          cat <<'EOF' > release_notes.md
-          ## 下载使用 / Download
-
-          - **一键下载压缩包**：点击下方 **`antigravity-drive-mover.zip`** 下载并解压。
-          - **中文用户**：双击 `点我启动_反重力迁盘助手.bat`（详细步骤见 `使用说明.txt`）。
-          - **English Users**: Double-click `Start_Antigravity_Drive_Mover.bat` (see `USER_GUIDE_EN.txt`).
-          EOF
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" antigravity-drive-mover.zip --clobber
-          else
-            gh release create "$TAG" antigravity-drive-mover.zip \
-              --title "Antigravity Drive Mover $TAG" \
-              --notes-file release_notes.md
-          fi
+          gh release create "$tag" --verify-tag \
+            dist/antigravity-drive-mover.zip dist/antigravity-drive-mover.zip.sha256 \
+            --title "Antigravity Drive Mover $tag" \
+            --notes "Windows · 解压后先阅读使用说明，旧版联接请保留。Read the included guide before moving any data. Leave legacy links intact." \
+            --generate-notes
